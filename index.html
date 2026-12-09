@@ -6,13 +6,9 @@
   <title>Kit Net Rio Claro — Kitnets e studios para alugar</title>
   <meta name="description" content="Locação de imóveis compactos e bem localizados em Rio Claro - SP.">
 
-  <!-- ESTILOS: style.css é o único arquivo de estilo (cores, textos, tamanhos e layout, organizados por área).
-       Nenhuma fonte ou arquivo é baixado de sites externos. -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <!-- CABEÇALHO: frase pequena (.subtitle) + título principal (h1) -->
   <header>
   <h1>Kitnet Rio Claro</h1>
   <h6>IMÓVEIS COMPACTOS &bull; PADRÃO SUPERIOR</h6>
@@ -36,14 +32,14 @@
   <!-- MODAL DE DETALHES: janela com galeria de fotos, specs e botão do WhatsApp.
        O conteúdo (#modal-body) é preenchido pelo script.js ao clicar em "Detalhes" -->
   <dialog id="modal">
-    <button class="fechar" data-fechar aria-label="Fechar">&times;</button>
+    <button class="fechar" data-fechar aria-label="Fechar">Fechar</button>
     <div id="modal-body"></div>
   </dialog>
 
   <!-- LIGHTBOX: foto em tela cheia (abre ao clicar na foto do modal).
        .lb-palco = foto grande com setas | #lb-miniaturas = mini carrossel (preenchido pelo script.js) -->
   <dialog id="lightbox">
-    <button class="voltar">✕ Voltar</button>
+    <button class="voltar">Voltar</button>
     <div class="lb-palco">
       <button class="nav prev" data-foto="-1" aria-label="Foto anterior">&#10094;</button>
       <img id="lightbox-img" alt="">
@@ -56,17 +52,16 @@
   <footer>
     <div class="footer-grid">
       <div>
-        <h4>Kitnet Rio Claro</h4>
-        <p>Locação de imóveis compactos e bem localizados em Rio Claro - SP.</p>
+        <h4>Kitnet Rio Claro.</h4>
+        <p>Locação de imóveis compactos e bem localizados.</p>
       </div>
       <div>
-        <h4>Contato</h4>
+        <h4>Contato.</h4>
         <p>Telefone / WhatsApp: (19) 98171-0010</p>
         <p>E-mail: kitnetrioclaro@gmail.com</p>
       </div>
-      
       <div>
-        <h4>Documentos Úteis</h4>
+        <h4>Downloads.</h4>
         <!-- Botões .doc: abrem o PDF em outra aba (o caminho fica em data-url, sem href) -->
         <button class="doc" data-url="Documentos/Cadastro-de-Locacao.pdf">Baixar Cadastro de Locação (PDF)</button>
         <button class="doc" data-url="Documentos/Contrato-de-Locacao-Marrocos.pdf">Baixar Contrato de Locação — Marrocos (PDF)</button>
@@ -75,9 +70,6 @@
     <!-- #ano é preenchido automaticamente com o ano atual pelo script.js -->
     <p class="copyright">&copy; <span id="ano"></span> Kitnet Rio Claro. Todos os direitos reservados.</p>
   </footer>
-
-  <!-- BOTÃO FLUTUANTE DO WHATSAPP: sempre visível no canto da tela (o endereço do WhatsApp é preenchido pelo script.js) -->
-  <button id="zap-flutuante" class="zap-flutuante" hidden aria-label="Falar no WhatsApp">💬 WhatsApp</button>
 
   <script src="script.js"></script>
 </body>

@@ -1,891 +1,834 @@
-/* #########################################################################
-   ÍNDICE
-     1. COMO MUDAR AS CORES
-     2. BASE DA PÁGINA (fontes, fundo, textos dos dados, animações)
-     3. CABEÇALHO
-     4. BARRA DE BAIRROS
-     5. CARROSSEL E CARD DO IMÓVEL
-     6. SETAS E CONTADOR
-     7. MODAL DE DETALHES
-     8. TELA CHEIA
-     9. RODAPÉ
-    10. BOTÃO FLUTUANTE DO WHATSAPP
-    11. CELULAR (telas até 850px)
+/* .font-size - proporções rem _ 1, 4,1, 1.7 _ 0.9, 3.69, 1.53 _ 0.8, 3.3, 1.36 _ 
+_ 0.7, 2.87, 1.19 _ 0.6, 2.45, 1 _ 0.5, 2.05, 0.85 _ 0.4, 1.64, 0.68 _ */
 
-   PADRÃO DAS FOTOS: 3000 x 2000 px (proporção 3:2).
+/* FOTOS: horizontal = proporção 7 por 4 | vertical = proporção 2 por 3 (o JS marca as verticais com a classe .vertical) */
 
-/* ========================================================================= */
 :root {
-  /* ----- TEXTO: famílias de fonte usadas no site todo ----- */
-  --fonte-times: 'Times New Roman', Times, serif;   /* textos sem fonte própria (endereço, descrição, contador) */
-  --fonte-arial: Arial, Helvetica, sans-serif;      /* botões, títulos dos cards, dados, rodapé */
-
-  /* ----- TEXTO DOS DADOS: rótulo, valor e preço (card e modal) ----- */
-  --dado-rotulo-fonte: var(--fonte-arial);   /* "ÁREA", "ALUGUEL"... */
-  --dado-rotulo-tamanho: 1rem;
-  --dado-rotulo-peso: 300;
-  --dado-rotulo-caixa: uppercase;
-
-  --dado-valor-fonte: var(--fonte-arial);    /* "36m²", "2 Dormitórios"... */
-  --dado-valor-tamanho: 1rem;
-  --dado-valor-peso: 300;
-  --dado-valor-caixa: uppercase;
-
-  --dado-preco-fonte: var(--fonte-arial);    /* "R$ 1.097/mês" */
-  --dado-preco-tamanho: 1rem;
-  --dado-preco-peso: 300;
-  --dado-preco-caixa: uppercase;
-
-  /* ----- ANIMAÇÃO ----- */
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);   /* curva suave usada nas transições */
-}
+/* ----- ANIMAÇÃO ----- */ /* curva suave usada nas transições */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1); }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-/* body = página inteira em coluna (cabeçalho, conteúdo, rodapé) com a foto de fundo escurecida.
-   Foto de fundo: troque o nome do arquivo na linha do url(). */
+/* body = página inteira em coluna (cabeçalho, conteúdo, background, rodapé). */
 body {
-  min-height: 100vh;
+  z-index: 0;
+  min-height: 100dvh; /* o rodapé fica no fim da tela mesmo com pouco conteúdo */
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  font-family: var(--fonte-times);
-  background: linear-gradient(#00000080, #00000080),
-              url('Banners/Banner.jpg') center / cover no-repeat fixed #030301;
-}
+  background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)),
+              url('Banners/Banner.jpg') center / cover no-repeat fixed; }
 
 /* Trava o scroll da página enquanto o modal ou a tela cheia estão abertos */
 body:has(dialog[open]) { overflow: hidden; }
 
-/* Botões sem o visual padrão do navegador */
+/* Botões sem o visual padrão do navegador ??????????*/
 button {
-  color: #551A8B;
+  color: violet;
   background: none;
   border: 0;
-  cursor: pointer;
-}
-
-/* dt = rótulo (ex.: "ÁREA") | dd = valor (ex.: "36m²") | .preco = valor do aluguel */
-dt {
-  display: block;
-  font-family: var(--dado-rotulo-fonte);
-  font-size: var(--dado-rotulo-tamanho);
-  font-weight: var(--dado-rotulo-peso);
-  color: #1C1C1C;
-  text-transform: var(--dado-rotulo-caixa);
-}
-dd {
-  font-family: var(--dado-valor-fonte);
-  font-size: var(--dado-valor-tamanho);
-  font-weight: var(--dado-valor-peso);
-  color: #FF4500;
-  text-transform: var(--dado-valor-caixa);
-}
-.preco {
-  font-family: var(--dado-preco-fonte);
-  font-size: var(--dado-preco-tamanho);
-  font-weight: var(--dado-preco-peso);
-  color: #FF4500;
-  text-transform: var(--dado-preco-caixa);
-}
+  cursor: pointer; }
 
 /* .vazio = mensagem de erro ou "nenhum imóvel encontrado" */
-.vazio { color: #FFE4C4; text-align: center; padding: 40px; }
+.vazio { 
+  color: dimgray; 
+  text-align: center; 
+  padding: 2.5rem; }
 
 /* Animações de entrada: subir (de baixo p/ cima), descer (de cima p/ baixo), entrar (modal) */
-@keyframes subir  { from { opacity: 0; transform: translateY(20px); } }
-@keyframes descer { from { opacity: 0; transform: translateY(-30px); } }
-@keyframes entrar { from { opacity: 0; transform: translateY(30px) scale(0.98); } }
-
-
-/* =========================================================================
-   3. CABEÇALHO
-   h1 = título "Kitnet Rio Claro" | h6 = frase "Imóveis compactos • Padrão superior"
-   ========================================================================= */
-:root {
-  /* TEXTO — título (h1) */
-  --h1-fonte: var(--fonte-times);
-  --h1-tamanho: clamp(4.2rem, 13.3vw, 6.4rem);
-  --h1-peso: 100;
-
-  /* TEXTO — frase abaixo do título (h6) */
-  --h6-fonte: var(--fonte-arial);
-  --h6-tamanho: clamp(1.3rem, 4.1vw, 1.95rem);
-  --h6-peso: 100;
-  --h6-decoracao: overline;   /* linha acima do texto; use "none" para tirar */
-
-  /* TAMANHOS */
-  --cabecalho-espaco: 60px 20px 25px;   /* topo, laterais, base */
-}
+@keyframes subir  { from { opacity: 0; transform: translateY(1.25rem); } }
+@keyframes descer { from { opacity: 0; transform: translateY(-1.875rem); } }
+@keyframes entrar { from { opacity: 0; transform: translateY(1.875rem) scale(0.8); } }
 
 header {
   text-align: center;
-  padding: var(--cabecalho-espaco);
-  animation: descer 1s var(--ease) both;
-}
+  padding: 2.5rem 1.25rem 1.875rem; /* topo, laterais, base */
+  animation: descer 1s var(--ease) both; }
+
+/* Titulo Kitnet Rio Claro*/
 h1 {
-  font-family: var(--h1-fonte);
-  font-size: var(--h1-tamanho);
-  font-weight: var(--h1-peso);
-  color: #FFFFFF;
-  text-shadow: 2px 2px 2px #00000080;
-}
+  font-family: 'Times New Roman', Times, serif;
+  font-size: clamp(3rem, 13.2vw, 5.7rem);
+  font-weight: normal;
+  color: white;
+  text-shadow: 0.0625rem 0.0625rem 0.0625rem rgba(0, 0, 0, 1); }
+
+/* Sub Titulo Imóveis Compactos - Padão Superior */
 h6 {
-  font-family: var(--h6-fonte);
-  font-size: var(--h6-tamanho);
-  font-weight: var(--h6-peso);
-  text-decoration-line: var(--h6-decoracao);
-  color: #FFFFFF;
-  text-shadow: 2px 2px 2px #00000080;
-}
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(1.25rem, 4.1vw, 1.75rem);
+  font-weight: normal;
+  text-decoration-line: overline;
+  color: white;
+  text-shadow: 0.0625rem 0.0625rem 0.0625rem rgba(0, 0, 0, 1); }
 
 
-/* =========================================================================
-   4. BARRA DE BAIRROS (botões com foto para escolher o residencial)
-   ========================================================================= */
-:root {
-  /* TEXTO — nome sobre a foto */
-  --bairro-nome-fonte: var(--fonte-arial);
-  --bairro-nome-tamanho: 0.75rem;
-  --bairro-nome-peso: 100;
 
-  /* TAMANHOS */
-  --bairro-largura: 170px;
-  --bairro-altura: 110px;
-  --bairro-borda-largura: 2px;
-  --bairro-raio: 10px;
-  --bairro-espaco-entre: 15px;
-  --bairros-largura-max: 950px;
-}
 
-/* .bairros = faixa que contém os botões; quebra de linha automática */
+
+
+
+
+/* BARRA DE BOTÕES (botões com foto para escolher o residencial) */
 .bairros {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--bairro-espaco-entre);
-  max-width: var(--bairros-largura-max);
-  margin: 0 auto 35px;
-  padding: 0 20px;
-  animation: subir 1s var(--ease) 0.2s both;
-}
+  flex-wrap: wrap; /* quebra de linhas em colunas para caber */
+  flex-shrink: 0; /* quanto o ítem encolhe proporcionalmente (menos 0...1...2...3 mais) */
+  gap: 1.25rem;
+  max-width: 62.5rem;
+  margin: 0 auto 2.1875rem;
+  padding: 0 1.25rem;
+  animation: subir 1s var(--ease) 0.2s both; }
 
-/* .thumb = cada botão de bairro (foto + nome). --d é o atraso da animação, definido no JS */
+/* .thumb = BOTÃO bairros (foto + nome). --d é o atraso da animação, definido no JS */
 .thumb {
+  opacity: 0.8;
   position: relative;
-  flex-shrink: 0;
-  width: var(--bairro-largura);
-  height: var(--bairro-altura);
-  overflow: hidden;
-  border: var(--bairro-borda-largura) solid #FFFFFF1A;
-  border-radius: var(--bairro-raio);
-  box-shadow: 0 2px 2px #0000004D;
-  transition: transform 0.8s var(--ease), border-color 0.8s var(--ease), box-shadow 0.8s var(--ease);
-  animation: subir 0.8s ease var(--d) backwards;
-}
-.thumb img { width: 100%; height: 100%; object-fit: cover; }
+  flex-shrink: 1; /* quanto o ítem encolhe proporcionalmente (menos 0...1...2...3 mais) */
+  font-size: clamp(0.5rem, 2.05vw, 0.85rem); /* tamanho do texto: o botão cresce e encolhe junto (medidas abaixo em em) */
+  width: 12.9em;
+  aspect-ratio: 7 / 4; /* proporção 7 por 4 */
 
-/* Degradê escuro sobre a foto para o nome ficar legível */
-.thumb::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #0000001A 20%, #00000080);   /* escurece a foto para o nome ficar legível */
-}
+  overflow: hidden;
+  border-radius: 0.9375rem;
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 1);
+  transition: transform 0.5s var(--ease), border-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
+  animation: subir 0.8s ease var(--d) backwards; }
+  
+.thumb img {  
+  width: 100%; 
+  height: 100%; 
+  object-fit: cover; }
 
 /* Nome do bairro, no rodapé do botão */
 .thumb span {
-  position: absolute;
-  inset: auto 10px 10px;
-  z-index: 1;
-  font-family: var(--bairro-nome-fonte);
-  font-size: var(--bairro-nome-tamanho);
-  font-weight: var(--bairro-nome-peso);
-  color: #FFFFFF;
-  text-shadow: 1px 1px 1px #000000;
-}
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1em; /* acompanha o tamanho do botão (definido em .thumb) */
+  font-weight: normal;
+  color: white;
+  opacity: 1;
+  text-shadow: 0.0625rem 0.0625rem 0.0625rem black;
+
+  position: absolute; /* apresenta o conteúdo no palco em local específico */
+  top: auto; /* margem superior */ 
+  right: 0%; /* margem a direita */
+  bottom: 7%; /* margem em baixo */
+  left: 0%; /* margem a esquerda */
+  z-index: 15; /* camada de apresentação, números maiores aparecem na frente */
+  background: none; }
 
 /* Botão ao passar o mouse */
-.thumb:hover { transform: scale(1.08); z-index: 5; border-color: #FFFFFF; box-shadow: 0 3px 3px #FFD7004D; }
+.thumb:hover { 
+  opacity: 1;
+  transform: scale(1.06); 
+  z-index: 5; 
+  box-shadow: 0 0.125rem 0.375rem rgba(255, 255, 255, 1); }
 
 /* Botão do bairro selecionado */
-.thumb.active { transform: scale(1.04); border-color: #FFFFFFCC; box-shadow: 0 3px 3px #FFD70080; }
+.thumb.active { 
+  opacity: 1;
+  transform: scale(1.05); 
+  border-color: none; 
+  box-shadow: 0 0.0625rem 0.3125rem rgba(255, 255, 255, 1); }
 
 
-/* =========================================================================
-   5. CARROSSEL E CARD DO IMÓVEL
-   ========================================================================= */
-:root {
-  /* TAMANHOS — palco e card */
-  --stage-altura: 700px;              /* altura do palco: precisa caber o card inteiro (foto 3:2 + textos) */
-  --stage-largura-max: 1200px;
-  --card-largura: 680px;
-  --card-foto-proporcao: 3 / 2;       /* padrão das fotos: 3000x2000 */
-  --card-raio: 15px;
-  --card-espaco: 15px 20px;           /* espaço interno do texto (topo/base, laterais) */
-  --card-lateral-escala: 0.8;         /* tamanho dos cards ao lado do central */
-  --card-lateral-escala-hover: 0.85;  /* tamanho do card lateral ao passar o mouse */
-  --card-lateral-opacidade: 0.5;      /* transparência dos cards ao lado (1 = sem transparência) */
 
-  /* TEXTO — selo sobre a foto (ex.: "GARAGEM + IPTU INCLUÍDOS") */
-  --selo-fonte: var(--fonte-arial);
-  --selo-tamanho: 0.8rem;
-  --selo-peso: 100;
-  --selo-caixa: uppercase;
-  --selo-posicao: 30px;               /* distância do canto superior direito da foto */
-  --selo-espaco: 8px 16px;
-  --selo-raio: 25px;
 
-  /* TEXTO — título do card */
-  --card-titulo-fonte: var(--fonte-arial);
-  --card-titulo-tamanho: 1.5rem;
-  --card-titulo-peso: bold;
-  --card-titulo-espaco: 10px;         /* distância até o endereço */
 
-  /* TEXTO — endereço e descrição (usados também no modal) */
-  --endereco-fonte: var(--fonte-times);
-  --endereco-tamanho: 1rem;
-  --endereco-peso: normal;
-  --endereco-espaco: 5px;
 
-  --descricao-fonte: var(--fonte-times);
-  --descricao-tamanho: 1rem;
-  --descricao-peso: normal;
-  --descricao-altura-linha: 1.5;
-  --descricao-espaco: 15px;
 
-  /* TEXTO — botão "Detalhes" */
-  --detalhes-fonte: var(--fonte-arial);
-  --detalhes-tamanho: 15px;
-  --detalhes-peso: 100;
-  --detalhes-espaco: 5px 20px;
-  --detalhes-raio: 20px;
 
-  /* TAMANHOS — rodapé do card ("Área / Aluguel" + botão) */
-  --info-espaco-entre: 15px;
-}
-
+/* CARROSSEL E CARD DO IMÓVEL  */
 /* main = área central; empurra o rodapé para baixo */
 main {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: 40px;
-}
+  padding-bottom: 1.25rem; }
 
 /* .stage = palco onde os cards ficam lado a lado. Permite arrastar com o dedo/mouse */
 .stage {
   position: relative;
   width: 100%;
-  max-width: var(--stage-largura-max);
-  height: var(--stage-altura);
+  max-width: 75rem;
+  height: 37.5rem; /* altura do palco: precisa caber o card inteiro (foto 3:2 + textos) */
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: grab;
   user-select: none;
-  touch-action: pan-y;
-}
+  touch-action: pan-y; }
+
 .stage:active { cursor: grabbing; }
 
-/* .card = cartão de cada imóvel. Um toque em qualquer parte do card central abre os detalhes.
-   A posição (centro/lados) vem das classes is-* abaixo */
 .card {
   position: absolute;
-  width: var(--card-largura);
+  width: 92vw;
+  max-width: 37.5rem;
   overflow: hidden;
-  background: #FFFFFF;
-  color: #1C1C1C;
-  border-radius: var(--card-raio);
-  box-shadow: 0 6px 6px #00000080;
+  background: white;
+  color: darkgray ;
+  border-radius: 1.25rem;
   cursor: pointer;
-  transition: transform 0.8s var(--ease), opacity 0.8s var(--ease);
-}
+  transition: transform 0.5s var(--ease), opacity 0.5s var(--ease); }
 
-/* Posições do carrossel (classes trocadas pelo JS):
-   is-active = card do centro | is-prev / is-next = cards laterais menores e esmaecidos
-   is-hidden = card escondido (quando há mais de 3 imóveis) */
-.is-active { z-index: 10; }
-.is-prev, .is-next { z-index: 3; opacity: var(--card-lateral-opacidade); }
-/* Os cards laterais ficam ENCOSTADOS no meio do card central: a borda de dentro do
-   lateral coincide com o centro do card do meio (que fica na frente e cobre a metade dele).
-   Fórmula: deslocamento = escala x 50% da largura do card. Mudou a escala, a posição acompanha. */
-.is-prev { transform: translateX(calc(var(--card-lateral-escala) * -50%)) scale(var(--card-lateral-escala)); }
-.is-next { transform: translateX(calc(var(--card-lateral-escala) * 50%)) scale(var(--card-lateral-escala)); }
-.is-prev:hover { transform: translateX(calc(var(--card-lateral-escala-hover) * -50%)) scale(var(--card-lateral-escala-hover)); opacity: 0.8; }
-.is-next:hover { transform: translateX(calc(var(--card-lateral-escala-hover) * 50%)) scale(var(--card-lateral-escala-hover)); opacity: 0.8; }
-.is-hidden { opacity: 0; transform: scale(0.6); pointer-events: none; }
+.is-prev { 
+  z-index: 1;
+  transform: translateX(calc(0.8 * -60%)) scale(0.65); 
+  opacity: 0.6; 
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 1); }
 
-/* .card-img = banner do card: sempre na proporção das fotos (3:2), com leve zoom ao passar o mouse */
+.is-next { 
+  z-index: 1;
+  transform: translateX(calc(0.8 * +60%)) scale(0.65); 
+  opacity: 0.6; 
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 1); }
+  
+.is-prev:hover { 
+  z-index: 1;
+  transform: translateX(calc(0.85 * -40%)) scale(0.8);
+  opacity: 0.8; 
+  box-shadow: 0 0.0625rem 0.3125rem rgba(255, 255, 255, 1); }
+
+.is-next:hover { 
+  z-index: 1;
+  transform: translateX(calc(0.85 * +40%)) scale(0.8); 
+  opacity: 0.8;
+  box-shadow: 0 0.0625rem 0.3125rem rgba(255, 255, 255, 1); }
+
+.is-active { 
+  z-index: 2; 
+  box-shadow: 0 0.0625rem 0.3125rem rgba(255, 255, 255, 1);}
+
+.is-hidden { 
+  opacity: 0; 
+  transform: none; 
+  pointer-events: none; }
+ 
+/* .card = aspectos da imágem principal */ 
 .card-img {
   position: relative;
-  aspect-ratio: var(--card-foto-proporcao);
-  overflow: hidden;
-}
+  width: 100%;
+  aspect-ratio: 7 / 4; /* foto horizontal: proporção 7 por 4 */
+  overflow: hidden; }
+
 .card-img img {
+  position: relative;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.8s var(--ease);
-}
-.card:hover .card-img img { transform: scale(1.04); }
+  transition: transform 0.5s var(--ease); }
 
-/* .badge = selo no canto da foto */
-.badge {
+/* foto vertical (classe .vertical marcada pelo JS): aparece inteira, sobre fundo escuro desfocado da própria foto */
+.card-img.vertical::before,
+.galeria::before {
+  content: "";
   position: absolute;
-  top: var(--selo-posicao);
-  right: var(--selo-posicao);
-  padding: var(--selo-espaco);
-  background: #00000080;
-  border-radius: var(--selo-raio);
-  font-family: var(--selo-fonte);
-  font-size: var(--selo-tamanho);
-  font-weight: var(--selo-peso);
-  color: #FFFFFFCC;
-  text-transform: var(--selo-caixa);
-}
+  inset: -1rem;
+  background: var(--foto) center / cover no-repeat;
+  filter: blur(1rem) brightness(0.45); }
+
+.card-img.vertical img { object-fit: contain; }
+
+.card:hover .card-img img { 
+  transform: scale(1.05); }
+
+/* .badge = selo no canto da foto */ 
+.badge {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.5rem, 2.05vw, 0.85rem);
+  font-weight: normal;
+  color: white;
+  text-transform: uppercase;
+
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  padding: 0.625rem 0.9375rem;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 1.25rem; }
 
 /* .card-body = parte de texto do card, abaixo da foto */
-.card-body { padding: var(--card-espaco); }
+.card-body { 
+  padding: 0.625rem 1.25rem; }
 
+  /* .card-body h3 - Residencial 1...2...3...Karan */
 .card-body h3 {
-  font-family: var(--card-titulo-fonte);
-  font-size: var(--card-titulo-tamanho);
-  font-weight: var(--card-titulo-peso);
-  color: #1C1C1C;
-  margin-bottom: var(--card-titulo-espaco);
-}
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.9rem, 3.69vw, 1.53rem);
+  font-weight: bold;
+  color: darkorange;
+  margin-bottom: 0.625rem; }
 
-/* .endereco e .descricao servem ao card e ao modal */
+/* .endereco - Rua 10, 2910... Rua 11A, 431... Rua8A, 330... */
 .endereco {
-  font-family: var(--endereco-fonte);
-  font-size: var(--endereco-tamanho);
-  font-weight: var(--endereco-peso);
-  color: #1C1C1C;
-  margin-bottom: var(--endereco-espaco);
-}
-.descricao {
-  font-family: var(--descricao-fonte);
-  font-size: var(--descricao-tamanho);
-  font-weight: var(--descricao-peso);
-  line-height: var(--descricao-altura-linha);
-  color: #1C1C1C;
-  margin-bottom: var(--descricao-espaco);
-}
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.7rem, 2.87vw, 1.19rem);
+  font-weight: bold;
+  color: dimgray;
+  margin-bottom: 0; }
 
-/* .card-footer = linha inferior do card: área + aluguel à esquerda, botão à direita */
+/* .descricao - Excelente imóvel com sala e cozinha integrada... */
+.descricao {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.5rem, 2.05vw, 0.85rem);  
+  font-weight: normal;
+  color: dimgray;
+  margin-bottom: 0.9375rem; }
+
+/* .card-footer = linha inferior que divide o card: _________________ */
 .card-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 15px;
-  padding-top: 15px;
-  border-top: 2px solid #FFA500;   /* linha divisória acima de "Área / Aluguel" */
-}
+  gap: 0.625rem;
+  padding-top: 0.625rem;
+  border-top: 0.0625rem solid dimgray; }
 
-/* .info = bloco "Área" e "Aluguel" (textos: ver "TEXTO DOS DADOS" na base) */
-.info { display: flex; gap: var(--info-espaco-entre); }
+/* .info = bloco "Aluguel" (textos: ver "TEXTO DOS DADOS" na base) */
+.info { 
+  display: flex; 
+  gap: 2.1875rem; }
 
-/* .btn-detalhes = botão "Detalhes" */
-.btn-detalhes {
-  padding: var(--detalhes-espaco);
-  background: #828282;
-  color: #FFFFFF;
-  border-radius: var(--detalhes-raio);
-  font-family: var(--detalhes-fonte);
-  font-size: var(--detalhes-tamanho);
-  font-weight: var(--detalhes-peso);
-  transition: all 0.8s var(--ease);
-}
-.btn-detalhes:hover { background: #CFCFCF; color: #828282; }
+/* .btn-detalhes*/
+.btn-detalhes {  
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.6rem, 2.45vw, 1rem); /* proporção (mínimo, preferencial, maximo */
+  font-weight: normal;
+  color: white;
+/* CAIXA */ 
+  align-items: center;  
+  padding: 0.625rem 0.9375rem; /* bordas do texto - vertical / horizontal */
+  border: none;
+  border-radius: 1.25rem;
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 0.7);
+  /* fica na linha do rodapé do card, à direita */
+  background: rgba(0, 0, 0, 0.5); 
+  transition: all 0.5s var(--ease); /* temporizador */
+  opacity: none; }
 
-/* Imóvel alugado: foto em preto e branco e selo de outra cor */
-.card-img.alugado img { filter: grayscale(1) brightness(0.85); }
-.badge.badge-alugado { background: #8B3A3A; color: #FFFFFF; }
+.btn-detalhes:hover { 
+  color: black;
+  background: rgba(254, 257, 254, 0.7); 
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 0.7) }
 
+/* Imóvel alugado: foto em preto e branco e selo de outra cor ??????????*/
+.card-img.alugado img { 
+  filter: grayscale(1) brightness(0.85); }
+.badge.badge-alugado { 
+  background: #8B3A3A; 
+  color: #FFFFFF; }
 
-/* =========================================================================
-   6. SETAS E CONTADOR DO CARROSSEL
-   ========================================================================= */
-:root {
-  /* TEXTO — contador "1 / 5 imóveis" */
-  --contador-fonte: var(--fonte-times);
-  --contador-tamanho: 0.9rem;
-  --contador-peso: 500;
-
-  /* TAMANHOS */
-  --seta-tamanho: 44px;
-  --controles-espaco-entre: 10px;
-}
-
-/* .controles = linha abaixo do carrossel com as setas e o contador */
+/* Seta e contador do carrosel */
 .controles {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.6rem, 2.45vw, 1rem);
+  font-weight: normal;
+  color: white;
+  text-shadow: 0.0625rem 0.0625rem 0.0625rem rgba(0, 0, 0, 1);
+  
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--controles-espaco-entre);
-  margin-top: 10px;
-  font-family: var(--contador-fonte);
-  font-size: var(--contador-tamanho);
-  font-weight: var(--contador-peso);
-  color: #FFFFFFD9;
-}
+  gap: 0.625rem;
+  margin-top: 0.625rem; }
 
-/* .seta = botão redondo de anterior/próximo */
 .seta {
-  width: var(--seta-tamanho);
-  height: var(--seta-tamanho);
-  border: 1px solid #FFFFFF4D;
-  border-radius: 50%;
-  background: #0000004D;
-  color: #FFFFFF;
-  transition: all 0.8s var(--ease);
-}
+  width: 2.8125rem;
+  height: 2.8125rem;
+  border-radius: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  transition: all 0.8s var(--ease); }
+
 .seta:hover {
-  background: #E8E8E8;
-  border-color: #E8E8E8;
-  color: #1C1C1C;
-  transform: scale(1.08);
-}
+  background: rgba(255, 255, 255, 0.75);
+  border-color: none;
+  color: black;
+  transform: scale(1.1); }
 
 
-/* =========================================================================
-   7. MODAL DE DETALHES (<dialog id="modal">)
-   ========================================================================= */
-:root {
-  /* TAMANHOS — janela */
-  --modal-largura-max: 850px;
-  --modal-altura-max: 90vh;
-  --modal-raio: 24px;
-  --modal-espaco: 30px;               /* espaço interno da parte de texto */
 
-  /* TAMANHOS — botão × (fechar) */
-  --fechar-tamanho-fonte: 1.2rem;
 
-  /* TAMANHOS — galeria (foto grande, padrão 3:2) */
-  --galeria-proporcao: 3 / 2;
-  --galeria-altura-max: 60vh;
 
-  /* TAMANHOS — setas e "Abrir imagem completa" sobre a foto */
-  --nav-tamanho: 40px;
-  --ampliar-tamanho-fonte: 0.8rem;
 
-  /* TAMANHOS — faixa de miniaturas */
-  --miniatura-largura: 70px;
-  --miniatura-altura: 52px;
 
-  /* TEXTO — título do modal e "Localização" */
-  --modal-titulo-fonte: var(--fonte-arial);
-  --modal-titulo-tamanho: 1.5rem;
-  --modal-titulo-peso: bold;
-  --modal-titulo-espaco: 10px;
 
-  --mapa-titulo-fonte: var(--fonte-arial);
-  --mapa-titulo-tamanho: 1.2rem;
-  --mapa-titulo-peso: bold;
-
-  /* TAMANHOS — caixa de dados (área, valor, dormitórios...) e mapa */
-  --specs-raio: 16px;
-  --mapa-altura: 300px;
-
-  /* TEXTO — botão "Compartilhar" */
-  --compartilhar-fonte: var(--fonte-arial);
-  --compartilhar-tamanho: 0.85rem;
-  --compartilhar-peso: 600;
-
-  /* TEXTO — botão WhatsApp ("Tenho Interesse") */
-  --whats-fonte: var(--fonte-times);
-  --whats-tamanho: 1rem;
-  --whats-peso: 700;
-
-  /* TEXTO — aviso "imóvel alugado" */
-  --alugado-aviso-peso: 600;
-}
-
-/* Estilo base de toda janela <dialog> (modal e tela cheia) */
+/* MODAL DE DETALHES (<dialog id="modal">) */
 dialog {
-  width: 100%;
-  max-width: var(--modal-largura-max);
-  max-height: var(--modal-altura-max);
+  max-width: 50rem;
+  max-height: 92dvh; /* cabe na tela; quem rola é o #modal-body */
   margin: auto;
-  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-y: hidden;
   border: 0;
-  border-radius: var(--modal-raio);
-  background: #FFFFFF;
-  color: #008B00;
-  box-shadow: 0 30px 60px #00000080;
-}
-dialog[open] { animation: entrar 0.6s var(--ease); }
+  border-radius: 1.25rem;
+  background: white;
+  color: navajowhite;
+  box-shadow: 0 1.5625rem 3.125rem black; }
+
+dialog[open] { animation: entrar 0.5s var(--ease); }
 
 /* ::backdrop = fundo escuro desfocado atrás da janela */
-dialog::backdrop { background: #1C1C1CD9; backdrop-filter: blur(12px); }
+dialog::backdrop { 
+  background: rgba(0, 0, 0, 0.3); 
+  backdrop-filter: blur(0.625rem); }
 
-/* .fechar = botão "×" no canto superior direito do modal */
+/* #modal = janela do imóvel: largura se adapta à tela; só o conteúdo (#modal-body) rola, o botão Fechar fica fixo */
+#modal { width: min(50rem, 94vw); }
+#modal[open] { 
+  display: flex; 
+  flex-direction: column; }
+#modal-body { 
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain; /* a rolagem não "vaza" para a página atrás */
+  scrollbar-width: thin; }
+
+/* BOTÃO (x) FECHAR NO CANTO DIREITO SUPERIOR DO MODAL */
 .fechar {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  z-index: 15;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #000000B2;
-  color: #FFFFFF;
-  font-size: var(--fechar-tamanho-fonte);
-}
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.6rem, 2.45vw, 1rem); /* proporção (mínimo, preferencial, maximo */
+  font-weight: normal;
+  color: white;
+/* CAIXA */ 
+  padding: 0.625rem 0.9375rem; /* bordas do texto - vertical / horizontal */
+  border: none;
+  border-radius: 1.25rem;
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 0.7);
+  position: absolute; /* apresenta o conteúdo no palco em local específico */
+  top: 1.875rem; /* margem na parte superior do palco */ 
+  right: 1.875rem; /* margem na parte direita do palco */ 
+  z-index: 15; /* camada de apresentação, números maiores aparecem na frente */
+  background: rgba(0, 0, 0, 0.5); 
+  transition: all 0.5s var(--ease); /* temporizador */
+  opacity: none; }
 
-/* Botões escuros sobre a foto: cor ao passar o mouse */
-.fechar:hover, .nav:hover, .ampliar:hover { background: #E8E8E8; color: #1C1C1C; }
+.fechar:hover { 
+  color: black;
+  background: rgba(254, 254, 254, 0.7); 
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 0.7);}
 
-/* .galeria = área da foto grande no topo do modal (proporção 3:2, fundo preto) */
+/* .galeria = foto grande no topo do modal. Horizontal: proporção 7 por 4 | Vertical (.vertical): proporção 2 por 3.
+   Fundo escuro com a própria foto desfocada (ver .galeria::before acima) */
 .galeria {
   position: relative;
-  aspect-ratio: var(--galeria-proporcao);
-  max-height: var(--galeria-altura-max);
+  aspect-ratio: 7 / 4;
+  max-height: 60dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #000000;
-  cursor: pointer;
-}
-.galeria > img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  overflow: hidden;
+  background: rgb(30, 30, 30);
+  cursor: pointer; }
+
+.galeria > img { 
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; }
+
+.galeria.vertical { 
+  aspect-ratio: auto;
+  height: min(70dvh, 45rem);
+  max-height: none; }
+
+.galeria.vertical > img { 
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover; }
 
 /* .nav = setas redondas sobre a foto; .prev à esquerda, .next à direita */
 .nav {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: var(--nav-tamanho);
-  height: var(--nav-tamanho);
-  border-radius: 50%;
-  background: #00000080;
-  color: #1C1C1C;
-}
-.prev { left: 15px; }
-.next { right: 15px; }
+  justify-content: center;
+  width: 2.8125rem;
+  height: 2.8125rem;
+  z-index: 15; /* camada de apresentação, números maiores aparecem na frente */
+  border: none;
+  border-radius: 100%;
+  box-shadow: 0 0.0625rem 0.3125rem rgba(255, 255, 255, 0.7);
+  background: rgba(0, 0, 0, 0.5);
+  transition: all 0.5s var(--ease); /* temporizador */
+  color: white; }  
+.prev { left: 1.875rem; }
+.next { right: 1.875rem; }
+
+.nav:hover { 
+  background: rgba(255, 255, 255, 0.7);
+  color:black; }
 
 /* .ampliar = botão "Abrir imagem completa" no canto da foto */
 .ampliar {
-  position: absolute;
-  bottom: 15px;
-  right: 15px;
-  padding: 6px 14px;
-  border: 1px solid #FFFFFF4D;
-  border-radius: 20px;
-  background: #00000080;
-  color: #FF0000;
-  font-size: var(--ampliar-tamanho-fonte);
-}
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.6rem, 2.45vw, 1rem); /* proporção (mínimo, preferencial, maximo */
+  font-weight: normal;
+  color: white;
+/* CAIXA */ 
+  padding: 0.625rem 0.9375rem; /* bordas do texto - vertical / horizontal */
+  border: none;
+  border-radius: 1.25rem;
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 0.7);
+  position: absolute; /* apresenta o conteúdo no palco em local específico */
+  bottom: 1.875rem; /* margem na parte superior do palco */ 
+  right: 1.875rem; /* margem na parte direita do palco */ 
+  z-index: 15; /* camada de apresentação, números maiores aparecem na frente */
+  background: rgba(0, 0, 0, 0.5); 
+  transition: all 0.5s var(--ease); /* temporizador */
+  opacity: none; }
 
-/* .miniaturas = faixa de fotos pequenas abaixo da galeria; .active = foto exibida agora */
+.ampliar:hover { 
+  color: black;
+  background: rgba(254, 257, 254, 0.7); 
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 0.7) }
+
+/* .miniaturas = faixa de fotos pequenas; .active = foto exibida agora */
 .miniaturas {
   display: flex;
-  justify-content: safe center;
-  gap: 12px;
-  padding: 15px 20px;
+  justify-content: safe center; /* centraliza, mas deixa rolar até a primeira foto */
+  gap: 0.9375rem;
+  padding: 0.9375rem;
   overflow-x: auto;
-  background: #1C1C1C;
-}
+  background: rgb(30, 30, 30); }
+
 .miniaturas img {
   flex-shrink: 0;
-  width: var(--miniatura-largura);
-  height: var(--miniatura-altura);
+  width: 5.25rem;
+  height: auto;
+  aspect-ratio: 7 / 4;
   object-fit: cover;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  opacity: 0.65;
+  border: none;
+  border-radius: 0.625rem;
+  opacity: 0.6;
   cursor: pointer;
-  transition: opacity 0.4s var(--ease);
-}
-.miniaturas img:hover, .miniaturas img.active { opacity: 1; border-color: #9BCD9B; }
+  transition: opacity 0.5s var(--ease); }
 
-/* .modal-info = parte de texto do modal (título, descrição, dados, mapa, botões) */
-.modal-info { padding: var(--modal-espaco); }
+.miniaturas img:hover {
+  opacity: 1; 
+  transition: all 0.5s var(--ease); /* temporizador */
+  transform: scale(1.1);
+}
+
+.miniaturas img.active { 
+  opacity: 1;
+  transition: all 0.5s var(--ease); /* temporizador */
+  transform: scale(1.08); }
+
+/* .modal-info = (título, descrição, dados, mapa, botões) */
+.modal-info { 
+  padding: 1.25rem }
 
 .modal-info h2 {
-  font-family: var(--modal-titulo-fonte);
-  font-size: var(--modal-titulo-tamanho);
-  font-weight: var(--modal-titulo-peso);
-  color: #1C1C1C;
-  margin-bottom: var(--modal-titulo-espaco);
-}
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.9rem, 3.69vw, 1.53rem);
+  font-weight: bold;
+  color: darkorange;
+  margin-bottom: 0.625rem; }
 
-/* .specs = caixa com área, valor, dormitórios, banheiros e IPTU (textos: ver "TEXTO DOS DADOS") */
+/* .specs = dentro do retângulo, valor, dormitórios, banheiros e IPTU (textos: ver "TEXTO DOS DADOS") */
 .specs {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.5rem, 2.05vw, 0.85rem); 
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 15px;
-  margin: 20px 0;
-  padding: 20px;
-  background: #FFFFF0;
-  border: 1px solid #EEEEE0;
-  border-radius: var(--specs-raio);
-}
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 6.25rem));
+  gap: 0.9375rem;
+  padding: 0.625rem 1.25rem;
+  background: lightgoldenrodyellow;
+  border: none;
+  border-radius: 0.9375rem; }
+
+/* dt = rótulo (ex.: "ÁREA") */
+dt {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.6rem, 2.45vw, 1rem); /* proporção (mínimo, preferencial, maximo */
+  font-weight: normal;
+  color: darkorange;
+  text-align: left;
+  display: block; }
+
+/* dd = valor (ex.: "R$ 1000.00") | .preco = valor do aluguel */
+dd {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.6rem, 2.45vw, 1rem);
+  font-weight: bold;
+  text-align: left;
+  color:dimgray; }
+  
+
+.preco {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.8rem, 3.3vw, 1.36rem);
+  font-weight: bold;
+  text-align: left;
+  color: dimgray; }
+
+.garagem {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.8rem, 3.3vw, 1.36rem);
+  font-weight: bold;
+  text-align: left;
+  color: dimgray; }
+
+.terreo {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.8rem, 3.3vw, 1.36rem);
+  font-weight: bold;
+  text-align: left;
+  color: dimgray; }
+
 
 /* .mapa-titulo = título "Localização" | .mapa = mapa (iframe) abaixo das specs */
 .mapa-titulo {
-  font-family: var(--mapa-titulo-fonte);
-  font-size: var(--mapa-titulo-tamanho);
-  font-weight: var(--mapa-titulo-peso);
-  color: #1C1C1C;
-  margin: 25px 0 12px;
-}
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.8rem, 3.3vw, 1.36rem);
+  font-weight: bold;
+  color: dimgray;
+  margin: 1.25rem 0 0.625rem; }
+
 .mapa {
   display: block;
   width: 100%;
-  height: var(--mapa-altura);
-  border: 0;
-  border-radius: var(--specs-raio);
-  background: #E8E8E8;   /* cor enquanto o mapa carrega */
-}
+  height: 18.75rem;
+  border: 0.0625rem solid lightgray;
+  border-radius: 1.25rem;
+  background: lightgoldenrodyellow; }  /* cor enquanto o mapa carrega */
 
-/* .acoes = bloco de botões do modal (WhatsApp e compartilhar), um embaixo do outro */
-.acoes { display: grid; gap: 12px; margin-top: 25px; }
-.acoes .btn-whatsapp { margin-top: 0; }
-
-/* .btn-compartilhar = botão discreto "Compartilhar este imóvel" */
-.btn-compartilhar {
-  padding: 12px;
-  border: 1px solid #CFCFCF;
-  border-radius: 50px;
-  font-family: var(--compartilhar-fonte);
-  font-size: var(--compartilhar-tamanho);
-  font-weight: var(--compartilhar-peso);
-  color: #696969;
-  transition: all 0.4s var(--ease);
-}
-.btn-compartilhar:hover { border-color: #53868B; color: #1C1C1C; }
+/* .acoes = bloco de botões do modal (WhatsApp), um embaixo do outro */
+.acoes { 
+  display: grid; 
+  gap: 0.75rem; 
+  margin-top: 0.9375rem; }
+.acoes .btn-whatsapp { 
+  margin-top: 0; }
 
 /* .aviso-alugado = faixa "Este imóvel está alugado no momento" */
 .aviso-alugado {
-  padding: 12px 16px;
+  padding: 0.75rem 1rem;
   background: #FFE4E1;
   color: #8B3A3A;
-  border-radius: 12px;
-  font-weight: var(--alugado-aviso-peso);
-  text-align: center;
-}
+  border-radius: 0.75rem;
+  font-weight: bold;
+  text-align: center; }
 
 /* .btn-whatsapp = botão verde "Tenho Interesse" */
 .btn-whatsapp {
   display: flex;
   justify-content: center;
-  margin-top: 25px;
-  padding: 14px 28px;
-  background: #00CD66;
-  color: #FFFFFF;
-  border-radius: 50px;
-  font-family: var(--whats-fonte);
-  font-size: var(--whats-tamanho);
-  font-weight: var(--whats-peso);
-  box-shadow: 0 4px 15px #00CD664D;
-  transition: all 0.8s var(--ease);
-}
-.btn-whatsapp:hover { background: #008B45; transform: translateY(-2px); }
+  margin-top: 1.5625rem;
+  padding: 0.875rem 1.75rem;
+  background: rgb(0, 240, 100);
+  color: white;
+  border-radius: 3.125rem;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  font-weight: bold;
+  box-shadow: 0 0.0625rem 0.25rem green;
+  transition: all 0.8s var(--ease); }
+
+.btn-whatsapp:hover { 
+  background: rgb(0, 190, 80);
+  box-shadow: 0 0.1875rem 0.375rem darkgreen;
+  transform: translateY(-0.125rem); }
 
 
-/* =========================================================================
-   8. TELA CHEIA (<dialog id="lightbox">)
-   ========================================================================= */
-:root {
 
-  /* TAMANHOS */
-  --lb-miniatura-largura: 90px;
-  --lb-miniatura-altura: 66px;
-  --lb-palco-espaco: 70px 60px 10px;   /* espaço em volta da foto grande (topo, laterais, base) */
 
-  /* TEXTO — botão "Voltar" */
-  --voltar-peso: 600;
-}
 
-/* Ocupa a tela toda em coluna: foto grande em cima, mini carrossel embaixo.
-   Clicar no fundo ou em "Voltar" fecha */
+
+
+
+/* IMAGEM AMPLIADA (<dialog id="lightbox">): tela cheia escura, translúcida e com desfoque */
 #lightbox {
+  width: 100%;
   max-width: none;
+  height: 100dvh;
   max-height: none;
-  height: 100%;
+  margin: 0;
   border-radius: 0;
-  background: #000000F2;
-}
+  box-shadow: none;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(1.25rem); }
+
 /* display:flex só quando aberto (senão a janela nunca fecharia) */
-#lightbox[open] { display: flex; flex-direction: column; }
+#lightbox[open] { 
+  display: flex; 
+  flex-direction: column; }
 
 /* .lb-palco = área da foto grande, com as setas laterais (.nav) */
 .lb-palco {
   position: relative;
   flex: 1;
   min-height: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--lb-palco-espaco);
-}
-#lightbox img#lightbox-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+  padding: 4.5rem 1rem 0.5rem; /* o espaço no topo evita o botão Voltar */ }
+
+/* a foto aparece inteira, horizontal ou vertical, no maior tamanho que couber na tela */
+#lightbox img#lightbox-img { 
+  max-width: 100%; 
+  max-height: 100%; 
+  object-fit: contain; 
+  border-radius: 1.25rem; }
 
 /* .lb-miniaturas = mini carrossel de fotos abaixo da foto grande */
 .lb-miniaturas {
   display: flex;
-  justify-content: safe center;
-  gap: 12px;
-  padding: 15px 20px 25px;
+  justify-content: safe center; /* centraliza, mas deixa rolar até a primeira foto */
+  gap: 0.9375rem;
+  padding: 0.9375rem;
   overflow-x: auto;
-}
+  background: rgba(30, 30, 30, 0.5);
+  backdrop-filter: blur(0.75rem); }
+
 .lb-miniaturas img {
   flex-shrink: 0;
-  width: var(--lb-miniatura-largura);
-  height: var(--lb-miniatura-altura);
+  width: 5.25rem;
+  height: auto;
+  aspect-ratio: 7 / 4;
   object-fit: cover;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  opacity: 0.55;
+  border: none;
+  border-radius: 0.625rem;
+  opacity: 0.6;
   cursor: pointer;
-  transition: opacity 0.4s var(--ease);
+  transition: opacity 0.5s var(--ease); }
+
+.lb-miniaturas img:hover {
+  opacity: 1; 
+  transition: all 0.5s var(--ease); /* temporizador */
+  transform: scale(1.1);
 }
-.lb-miniaturas img:hover, .lb-miniaturas img.active { opacity: 1; border-color: #9BCD9B; }
+
+.lb-miniaturas img.active { 
+  opacity: 1;
+  transition: all 0.5s var(--ease); /* temporizador */
+  transform: scale(1.08); }
 
 /* .unica = imóvel com 1 foto só: sem setas nem miniaturas */
 #lightbox.unica .nav, #lightbox.unica .lb-miniaturas { display: none; }
 
-/* .voltar = botão "✕ Voltar" no canto superior direito */
+/* BOTÃO VOLTAR */
 .voltar {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.6rem, 2.45vw, 1rem); /* proporção (mínimo, preferencial, maximo */
+  font-weight: normal;
+  color: white;
+/* CAIXA */ 
+  padding: 0.625rem 0.9375rem; /* bordas do texto - vertical / horizontal */
+  border: none;
+  border-radius: 1.25rem;
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 0.7);
+  position: absolute; /* apresenta o conteúdo no palco em local específico */
+  top: 1.875rem; /* margem na parte superior do palco */ 
+  right: 1.875rem; /* margem na parte direita do palco */ 
+  z-index: 15; /* camada de apresentação, números maiores aparecem na frente */
+  background: rgba(0, 0, 0, 0.5); 
+  transition: all 0.5s var(--ease); /* temporizador */
+  opacity: none; }
+
+.voltar:hover { 
+  color: black;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 0.7); }
+
+  /* .nav = setas redondas sobre a foto; .prev à esquerda, .next à direita */
+.nav {
   position: absolute;
-  top: 25px;
-  right: 25px;
-  padding: 10px 20px;
-  border: 1px solid #FFFFFF66;
-  border-radius: 30px;
-  background: #FFFFFF2E;
-  color: #FFFFFF;
-  font-weight: var(--voltar-peso);
-}
-.voltar:hover { background: #E8E8E8; color: #1C1C1C; }
+  justify-content: center;
+  width: 2.8125rem;
+  height: 2.8125rem;
+  z-index: 15; /* camada de apresentação, números maiores aparecem na frente */
+  border: none;
+  border-radius: 100%;
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.5);
+  transition: all 0.5s var(--ease); /* temporizador */
+  color: white; }  
+.prev { left: 1.875rem; }
+.next { right: 1.875rem; }
+
+.nav:hover { 
+  color: black;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0.0625rem 0.3125rem rgba(0, 0, 0, 0.7); }
 
 
-/* =========================================================================
-   9. RODAPÉ
-   ========================================================================= */
-:root {
-  /* TEXTO — títulos das colunas (h4) */
-  --rodape-titulo-fonte: var(--fonte-arial);
-  --rodape-titulo-tamanho: 1.2rem;
-  --rodape-titulo-peso: 100;
 
-  /* TEXTO — textos, botões de documentos (PDF) e copyright */
-  --rodape-texto-fonte: var(--fonte-arial);
-  --rodape-texto-tamanho: 0.8rem;
-  --rodape-texto-peso: 100;
 
-  /* TAMANHOS */
-  --rodape-tamanho-base: 0.9rem;
-  --rodape-espaco: 30px 20px 80px;            /* a base maior evita que o WhatsApp flutuante cubra o texto */
-  --rodape-largura-max: 950px;
-}
+
+
+
+/* RODAPÉ */
 
 footer {
-  margin-top: 60px;
-  padding: var(--rodape-espaco);
-  background: #1C1C1C;
-  color: #828282;
-  font-size: var(--rodape-tamanho-base);
-}
+  margin-top: 1.25rem;
+  padding: 1.875rem 1.25rem;
+  background: rgb(30, 30, 30); }
 
 /* .footer-grid = as 3 colunas (viram 1 coluna no celular automaticamente) */
 .footer-grid {
+  text-align: left;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 30px;
-  max-width: var(--rodape-largura-max);
-  margin: 0 auto;
-  padding-bottom: 30px;
-}
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1.875rem;
+  max-width: 62.5rem;
+  margin: 0 auto; /* centraliza o bloco no rodapé */
+  padding-top: 0; 
+  padding-bottom: 0.625rem; }
+
 footer h4 {
-  font-family: var(--rodape-titulo-fonte);
-  font-size: var(--rodape-titulo-tamanho);
-  font-weight: var(--rodape-titulo-peso);
-  color: #CFCFCF;
-  margin-bottom: 15px;
-}
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.7rem, 2.87vw, 1.19rem);
+  font-weight: normal;
+  text-align: left; 
+  color: lightgray;
+  padding-top: 0; 
+  padding-bottom: 0.625rem; }
 
 /* .doc = botões de documentos (PDF) do rodapé, com o mesmo visual dos textos */
-footer p, footer .doc {
+footer p {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.5rem, 2.05vw, 0.85rem);
+  font-weight: normal;
+  color: dimgray;
+  text-align: left;
   display: block;
-  margin-bottom: 10px;
-  font-family: var(--rodape-texto-fonte);
-  font-size: var(--rodape-texto-tamanho);
-  font-weight: var(--rodape-texto-peso);
-  color: #828282;
-}
-footer .doc { padding: 0; text-align: left; }
-footer .doc:hover { color: #FFFFFF; }
+  padding-top: 0; 
+  padding-bottom: 0.625rem; }
+ 
+footer .doc { 
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.5rem, 2.05vw, 0.85rem);
+  font-weight: normal;
+  color: dimgray;
+  text-align: left;
+  display: block;
+  padding-top: 0; 
+  padding-bottom: 0.625rem; }
 
-/* .copyright = linha final centralizada */
+footer .doc:hover { 
+  color: white; }
+
 .copyright {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.6rem, 2.05vw, 0.85rem);
+  font-weight: normal;
   text-align: center;
-  padding-top: 25px;
-  font-size: var(--rodape-texto-tamanho);
-  color: #828282;
-}
+  color: dimgray;
+  padding-top: 1.25rem; 
+  padding-bottom: 1.25rem;}
 
-
-/* =========================================================================
-   10. BOTÃO FLUTUANTE DO WHATSAPP (canto inferior direito)
-   ========================================================================= */
-:root {
-  /* TEXTO */
-  --zap-flut-fonte: var(--fonte-times);
-  --zap-flut-tamanho: 1rem;
-  --zap-flut-peso: 700;
-
-  /* TAMANHOS */
-  --zap-flut-distancia: 20px;            /* distância das bordas da tela */
-  --zap-flut-espaco: 14px 20px;
-}
-
-.zap-flutuante {
-  position: fixed;
-  right: var(--zap-flut-distancia);
-  bottom: var(--zap-flut-distancia);
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: var(--zap-flut-espaco);
-  background: #00CD66;
-  color: #FFFFFF;
-  border-radius: 50px;
-  font-family: var(--zap-flut-fonte);
-  font-size: var(--zap-flut-tamanho);
-  font-weight: var(--zap-flut-peso);
-  box-shadow: 0 8px 25px #00CD6666;
-  transition: all 0.8s var(--ease);
-}
-.zap-flutuante:hover { background: #008B45; transform: translateY(-3px); }
-.zap-flutuante[hidden] { display: none; }   /* aparece só depois que o JS preenche o link */
-
-
-/* =========================================================================
-   11. CELULAR / TELAS PEQUENAS (até 850px)
-   Aqui só mudam os valores das variáveis e o comportamento do carrossel.
-   ========================================================================= */
-@media (max-width: 850px) {
-  :root {
-    --cabecalho-espaco: 30px 15px 15px;
-    --bairro-largura: 140px;                  /* bairros ficam menores e quebram para a linha de baixo */
-    --bairro-altura: 95px;
-    --card-espaco: 20px;
-    --card-titulo-tamanho: 1.4rem;
-    --modal-altura-max: 95vh;
-    --galeria-altura-max: 50vh;
-    --mapa-altura: 250px;
-    --lb-palco-espaco: 70px 10px 10px;
-    --lb-miniatura-largura: 70px;
-    --lb-miniatura-altura: 52px;
-  }
+/* CELULAR / TELAS PEQUENAS (até 850px) */
+@media (max-width: 53.125rem) {
 
   /* Carrossel: só o card ativo aparece, ocupando a largura da tela */
-  .stage { height: auto; min-height: 520px; }
+  .stage { height: auto; min-height: 32.5rem; }
   .card { position: static; width: 92%; }
   .is-prev, .is-next, .is-hidden { display: none; }
   .is-active { transform: none; }
